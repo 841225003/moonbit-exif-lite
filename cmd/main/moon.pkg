@@ -1,0 +1,5 @@
+import {
+  "xuebi98/moonbit-exif-lite" @lib,
+}
+
+pkgtype(kind: "executable")

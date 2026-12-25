@@ -1,0 +1,64 @@
+// Generated file, DON'T EDIT IT
+package "xuebi98/moonbit-exif-lite"
+
+import {
+  "moonbitlang/core/debug",
+}
+
+// Values
+pub fn format_decimal(Rational, Int32) -> String
+
+pub fn format_exposure_time(Rational) -> String
+
+pub fn format_f_number(Rational) -> String
+
+pub fn format_focal_length(Rational) -> String
+
+pub fn parse_exif(Array[Int32]) -> Result[ExifInfo, String]
+
+pub fn parse_jpeg_exif(Array[Int32]) -> Result[ExifInfo, String]
+
+pub fn parse_tiff_exif(Array[Int32]) -> Result[ExifInfo, String]
+
+// Errors
+
+// Types and methods
+pub(all) struct ExifInfo {
+  mut make : String?
+  mut model : String?
+  mut software : String?
+  mut orientation : Int32?
+  mut datetime : String?
+  mut datetime_original : String?
+  mut exposure_time : Rational?
+  mut f_number : Rational?
+  mut iso : Int32?
+  mut exposure_program : Int32?
+  mut metering_mode : Int32?
+  mut flash : Int32?
+  mut focal_length : Rational?
+  mut focal_length_35mm : Int32?
+  mut lens_model : String?
+  mut pixel_width : Int32?
+  mut pixel_height : Int32?
+  mut color_space : Int32?
+  mut white_balance : Int32?
+  mut gps_latitude_reference : String?
+  mut gps_latitude : Array[Rational]?
+  mut gps_longitude_reference : String?
+  mut gps_longitude : Array[Rational]?
+}
+pub fn ExifInfo::latitude(Self) -> Double?
+pub fn ExifInfo::longitude(Self) -> Double?
+pub fn ExifInfo::summary(Self) -> String
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Rational {
+  numerator : Int32
+  denominator : Int32
+}
+pub fn Rational::to_double(Self) -> Double
+
+// Type aliases
+
+// Traits
