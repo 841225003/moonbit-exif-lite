@@ -274,3 +274,28 @@ test "skips XMP APP1 segment before EXIF" {
   }
   check_sample(unwrap_info(@moonbit-exif-lite.parse_jpeg_exif(data)))
 }
+
+///|
+test "parses exposure bias, lens make, digitized time and GPS altitude" {
+  // Synthetic little-endian TIFF (no JPEG wrapper): IFD0 with Make plus
+  // Exif/GPS sub-IFD pointers; Exif carries ExposureBiasValue (-2/3 EV,
+  // SRATIONAL), DateTimeDigitized and LensMake; GPS carries altitude
+  // reference 0 and altitude 15/2 m.
+  let data : Array[Int32] = [
+    73, 73, 42, 0, 8, 0, 0, 0, 3, 0, 15, 1, 2, 0, 5, 0, 0, 0, 122, 0, 0, 0,
+    105, 135, 4, 0, 1, 0, 0, 0, 50, 0, 0, 0, 37, 136, 4, 0, 1, 0, 0, 0, 92, 0,
+    0, 0, 0, 0, 0, 0, 3, 0, 4, 146, 10, 0, 1, 0, 0, 0, 154, 0, 0, 0, 4, 144,
+    2, 0, 20, 0, 0, 0, 134, 0, 0, 0, 51, 164, 2, 0, 5, 0, 0, 0, 128, 0, 0, 0,
+    0, 0, 0, 0, 2, 0, 5, 0, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 6, 0, 5, 0, 1, 0, 0,
+    0, 162, 0, 0, 0, 0, 0, 0, 0, 83, 79, 78, 89, 0, 0, 83, 79, 78, 89, 0, 0,
+    50, 48, 50, 54, 58, 49, 50, 58, 50, 53, 32, 49, 48, 58, 50, 57, 58, 53, 57,
+    0, 254, 255, 255, 255, 3, 0, 0, 0, 15, 0, 0, 0, 2, 0, 0, 0,
+  ]
+  let info = unwrap_info(@moonbit-exif-lite.parse_tiff_exif(data))
+  assert_eq(info.make, Some("SONY"))
+  assert_eq(info.exposure_bias, Some({ numerator: -2, denominator: 3, }))
+  assert_eq(info.datetime_digitized, Some("2026:12:25 10:29:59"))
+  assert_eq(info.lens_make, Some("SONY"))
+  assert_eq(info.gps_altitude_reference, Some(0))
+  assert_eq(info.gps_altitude, Some({ numerator: 15, denominator: 2, }))
+}

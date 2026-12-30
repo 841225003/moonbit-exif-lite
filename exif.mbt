@@ -45,6 +45,10 @@ pub(all) struct ExifInfo {
   mut datetime : String?
   /// Original capture date/time (Exif tag 0x9003).
   mut datetime_original : String?
+  /// Digitization date/time (Exif tag 0x9004).
+  mut datetime_digitized : String?
+  /// Exposure bias in EV as a signed rational, e.g. `-2/3` (tag 0x9204).
+  mut exposure_bias : Rational?
   /// Exposure time in seconds as a rational, e.g. `1/250` (tag 0x829A).
   mut exposure_time : Rational?
   /// F-number as a rational, e.g. `28/10` for f/2.8 (tag 0x829D).
@@ -61,6 +65,8 @@ pub(all) struct ExifInfo {
   mut focal_length : Rational?
   /// 35mm-equivalent focal length in millimetres (tag 0xA405).
   mut focal_length_35mm : Int32?
+  /// Lens manufacturer (tag 0xA433).
+  mut lens_make : String?
   /// Lens model name (tag 0xA434).
   mut lens_model : String?
   /// Pixel width of the image (tag 0xA002).
@@ -79,6 +85,10 @@ pub(all) struct ExifInfo {
   mut gps_longitude_reference : String?
   /// GPS longitude as degrees/minutes/seconds rationals (GPS tag 0x0004).
   mut gps_longitude : Array[Rational]?
+  /// GPS altitude reference: 0 = above sea level, 1 = below (GPS tag 0x0005).
+  mut gps_altitude_reference : Int32?
+  /// GPS altitude in metres as a rational (GPS tag 0x0006).
+  mut gps_altitude : Rational?
 }
 
 ///|
@@ -90,6 +100,8 @@ fn empty_info() -> ExifInfo {
     orientation: None,
     datetime: None,
     datetime_original: None,
+    datetime_digitized: None,
+    exposure_bias: None,
     exposure_time: None,
     f_number: None,
     iso: None,
@@ -98,6 +110,7 @@ fn empty_info() -> ExifInfo {
     flash: None,
     focal_length: None,
     focal_length_35mm: None,
+    lens_make: None,
     lens_model: None,
     pixel_width: None,
     pixel_height: None,
@@ -107,6 +120,8 @@ fn empty_info() -> ExifInfo {
     gps_latitude: None,
     gps_longitude_reference: None,
     gps_longitude: None,
+    gps_altitude_reference: None,
+    gps_altitude: None,
   }
 }
 
@@ -534,6 +549,8 @@ fn apply_tag(
       0x8822 => info.exposure_program = tiff.int_value(value_offset, field_type)
       0x8827 => info.iso = tiff.int_value(value_offset, field_type)
       0x9003 => info.datetime_original = tiff.ascii(value_offset, count)
+      0x9004 => info.datetime_digitized = tiff.ascii(value_offset, count)
+      0x9204 => info.exposure_bias = tiff.rational_at(value_offset, field_type)
       0x9207 => info.metering_mode = tiff.int_value(value_offset, field_type)
       0x9209 => info.flash = tiff.int_value(value_offset, field_type)
       0x920A => info.focal_length = tiff.rational_at(value_offset, field_type)
@@ -543,6 +560,7 @@ fn apply_tag(
       0xA403 => info.white_balance = tiff.int_value(value_offset, field_type)
       0xA405 =>
         info.focal_length_35mm = tiff.int_value(value_offset, field_type)
+      0xA433 => info.lens_make = tiff.ascii(value_offset, count)
       0xA434 => info.lens_model = tiff.ascii(value_offset, count)
       _ => ()
     }
@@ -554,6 +572,9 @@ fn apply_tag(
       0x0003 => info.gps_longitude_reference = tiff.ascii(value_offset, count)
       0x0004 =>
         info.gps_longitude = tiff.rationals(value_offset, field_type, count)
+      0x0005 =>
+        info.gps_altitude_reference = tiff.int_value(value_offset, field_type)
+      0x0006 => info.gps_altitude = tiff.rational_at(value_offset, field_type)
       _ => ()
     }
   }
